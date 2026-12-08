@@ -53,13 +53,12 @@
     btn.addEventListener('click', async () => {
       if (navigator.vibrate) navigator.vibrate(50);
 
-      // Pick a random species for this scan
       const chosenSpecies = SPECIES[Math.floor(Math.random() * SPECIES.length)];
       const samples = [5, 6, 9, 10][Math.floor(Math.random() * 4)];
 
       btn.disabled = true;
       st.className = 'status'; st.textContent = 'sending…';
-      spText.textContent = chosenSpecies; // Show what we are sending
+      spText.textContent = chosenSpecies; 
       
       try {
         const res = await fetch(ENDPOINT, {
@@ -68,11 +67,7 @@
             'Content-Type': 'application/json', 
             'X-Remote-Token': TOKEN 
           },
-          // Send the specific species and samples
-          body: JSON.stringify({ 
-            species: chosenSpecies,
-            samples: samples
-          }),
+          body: JSON.stringify({ species: chosenSpecies, samples: samples }),
         });
         
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
