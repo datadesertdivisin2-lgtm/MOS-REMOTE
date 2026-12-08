@@ -12,13 +12,32 @@
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
     html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#fff}
     .wrap{height:100dvh;display:flex;flex-direction:column;padding:20px}
+    
     .head{text-align:center;padding:12px 0 18px;color:#64748b;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
     .head strong{display:block;color:#fff;font-size:16px;letter-spacing:.06em;margin-bottom:4px}
-    .big-btn{flex:1;border:none;border-radius:24px;cursor:pointer;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-family:inherit;font-weight:800;font-size:26px;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 20px 40px -12px rgba(13,148,136,.5);transition:transform .08s}
-    .big-btn:active{transform:scale(.97)}
-    .big-btn[disabled]{opacity:.55;pointer-events:none}
-    .big-btn svg{width:60px;height:60px;opacity:.9}
-    .big-btn .sub{font-size:14px;font-weight:600;opacity:.9;transition:color .2s}
+    
+    /* Container for the buttons */
+    .buttons-container {
+      flex: 1; display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Individual scan button */
+    .scan-btn {
+      flex: 1; border: none; border-radius: 20px; cursor: pointer;
+      background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff;
+      font-family: inherit; font-weight: 800; font-size: 20px; letter-spacing: .04em;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 10px 20px -10px rgba(13,148,136,.4);
+      transition: transform .08s, opacity .2s;
+      padding: 10px;
+    }
+    .scan-btn:active { transform: scale(.97); }
+    .scan-btn[disabled] { opacity: .5; pointer-events: none; }
+    
+    .scan-btn svg { width: 32px; height: 32px; opacity: .9; }
+    .scan-btn span { font-size: 14px; font-weight: 600; opacity: .8; letter-spacing: 0; }
+    
+    /* Status text at the bottom */
     .status{text-align:center;padding:18px 0 4px;color:#64748b;font-size:13px;font-variant-numeric:tabular-nums;min-height:20px}
     .status.ok{color:#34d399}.status.err{color:#f87171}
   </style>
@@ -26,64 +45,89 @@
 <body>
   <div class="wrap">
     <div class="head"><strong>LNH-0001</strong>Field Operator</div>
-    <button class="big-btn" id="sendBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
-      </svg>
-      SEND SCAN
-      <span class="sub" id="speciesText">Tap to scan</span>
-    </button>
+    
+    <div class="buttons-container" id="buttonGroup">
+      <!-- Button 1 -->
+      <button class="scan-btn" data-species="Culex quinquefasciatus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+        SEND SCAN
+        <span>Culex quinquefasciatus</span>
+      </button>
+
+      <!-- Button 2 -->
+      <button class="scan-btn" data-species="Aedes aegypti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+        SEND SCAN
+        <span>Aedes aegypti</span>
+      </button>
+
+      <!-- Button 3 -->
+      <button class="scan-btn" data-species="Aedes albopictus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+        SEND SCAN
+        <span>Aedes albopictus</span>
+      </button>
+    </div>
+
     <div class="status" id="status">ready</div>
   </div>
+
   <script>
     const ENDPOINT = 'https://bantay-mos-dashboard.onrender.com/api/push';
     const TOKEN    = '8f9ab4272fbd1d861b878667f9dca667f038da95ac374422ed787ca2269df9f6';
 
-    const SPECIES = [
-      'Culex quinquefasciatus', 
-      'Aedes aegypti', 
-      'Aedes albopictus'
-    ];
+    const st = document.getElementById('status');
+    const buttons = document.querySelectorAll('.scan-btn');
+    let n = 0;
 
-    const btn = document.getElementById('sendBtn');
-    const st  = document.getElementById('status');
-    const spText = document.getElementById('speciesText');
-    let   n   = 0;
+    buttons.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (navigator.vibrate) navigator.vibrate(50);
 
-    btn.addEventListener('click', async () => {
-      if (navigator.vibrate) navigator.vibrate(50);
+        const chosenSpecies = btn.dataset.species;
+        // Generate a random sample count between 5 and 15
+        const samples = Math.floor(Math.random() * 11) + 5; 
 
-      const chosenSpecies = SPECIES[Math.floor(Math.random() * SPECIES.length)];
-      const samples = [5, 6, 9, 10][Math.floor(Math.random() * 4)];
-
-      btn.disabled = true;
-      st.className = 'status'; st.textContent = 'sending…';
-      spText.textContent = chosenSpecies; 
-      
-      try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json', 
-            'X-Remote-Token': TOKEN 
-          },
-          body: JSON.stringify({ species: chosenSpecies, samples: samples }),
-        });
+        // Disable all buttons while sending
+        buttons.forEach(b => b.disabled = true);
+        st.className = 'status'; 
+        st.textContent = `sending ${chosenSpecies}…`;
         
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        
-        const data = await res.json();
-        n++;
-        
-        st.className = 'status ok';
-        st.textContent = `sent · ${data.record.samples} samples · #${n}`;
-        
-      } catch (err) {
-        st.className = 'status err';
-        st.textContent = `failed: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
+        try {
+          const res = await fetch(ENDPOINT, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json', 
+              'X-Remote-Token': TOKEN 
+            },
+            body: JSON.stringify({ 
+              species: chosenSpecies,
+              samples: samples
+            }),
+          });
+          
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          
+          const data = await res.json();
+          n++;
+          
+          st.className = 'status ok';
+          st.textContent = `sent ${chosenSpecies} · #${n}`;
+          
+        } catch (err) {
+          st.className = 'status err';
+          st.textContent = `failed: ${err.message}`;
+        } finally {
+          // Re-enable all buttons
+          buttons.forEach(b => b.disabled = false);
+        }
+      });
     });
   </script>
 </body>
