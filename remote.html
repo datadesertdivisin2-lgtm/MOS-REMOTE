@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f172a">
   <title>LNH-0001 · Operator</title>
@@ -17,7 +18,7 @@
     .big-btn:active{transform:scale(.97)}
     .big-btn[disabled]{opacity:.55;pointer-events:none}
     .big-btn svg{width:60px;height:60px;opacity:.9}
-    .big-btn .sub{font-size:13px;font-weight:500;opacity:.75}
+    .big-btn .sub{font-size:14px;font-weight:600;opacity:.9;transition:color .2s}
     .status{text-align:center;padding:18px 0 4px;color:#64748b;font-size:13px;font-variant-numeric:tabular-nums;min-height:20px}
     .status.ok{color:#34d399}.status.err{color:#f87171}
   </style>
@@ -30,33 +31,58 @@
         <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
       </svg>
       SEND SCAN
-      <span class="sub">Culex quinquefasciatus</span>
+      <span class="sub" id="speciesText">Tap to scan</span>
     </button>
     <div class="status" id="status">ready</div>
   </div>
   <script>
-    /* EDIT THESE TWO LINES */
-    const ENDPOINT = 'https://bantay-mos-dashboard.onrender.com/';
+    const ENDPOINT = 'https://bantay-mos-dashboard.onrender.com/api/push';
     const TOKEN    = '8f9ab4272fbd1d861b878667f9dca667f038da95ac374422ed787ca2269df9f6';
+
+    const SPECIES = [
+      'Culex quinquefasciatus', 
+      'Aedes aegypti', 
+      'Aedes albopictus'
+    ];
 
     const btn = document.getElementById('sendBtn');
     const st  = document.getElementById('status');
+    const spText = document.getElementById('speciesText');
     let   n   = 0;
 
     btn.addEventListener('click', async () => {
+      if (navigator.vibrate) navigator.vibrate(50);
+
+      // Pick a random species for this scan
+      const chosenSpecies = SPECIES[Math.floor(Math.random() * SPECIES.length)];
+      const samples = [5, 6, 9, 10][Math.floor(Math.random() * 4)];
+
       btn.disabled = true;
       st.className = 'status'; st.textContent = 'sending…';
+      spText.textContent = chosenSpecies; // Show what we are sending
+      
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Remote-Token': TOKEN },
-          body: '{}',
+          headers: { 
+            'Content-Type': 'application/json', 
+            'X-Remote-Token': TOKEN 
+          },
+          // Send the specific species and samples
+          body: JSON.stringify({ 
+            species: chosenSpecies,
+            samples: samples
+          }),
         });
+        
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        
         const data = await res.json();
         n++;
+        
         st.className = 'status ok';
         st.textContent = `sent · ${data.record.samples} samples · #${n}`;
+        
       } catch (err) {
         st.className = 'status err';
         st.textContent = `failed: ${err.message}`;
