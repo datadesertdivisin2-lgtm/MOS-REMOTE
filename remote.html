@@ -11,34 +11,47 @@
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
     html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#fff}
-    .wrap{height:100dvh;display:flex;flex-direction:column;padding:20px}
+    .wrap{height:100dvh;display:flex;flex-direction:column;padding:16px}
     
-    .head{text-align:center;padding:12px 0 18px;color:#64748b;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .head{text-align:center;padding:10px 0 14px;color:#64748b;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
     .head strong{display:block;color:#fff;font-size:16px;letter-spacing:.06em;margin-bottom:4px}
-    
-    /* Container for the buttons */
-    .buttons-container {
-      flex: 1; display: flex; flex-direction: column; gap: 12px;
-    }
 
-    /* Individual scan button */
+    /* NEW: Inputs Section */
+    .inputs {
+      display: flex; gap: 10px; margin-bottom: 16px;
+    }
+    .input-group {
+      flex: 1; background: #1e293b; border-radius: 12px; padding: 10px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1px solid #334155;
+    }
+    .input-group label {
+      font-size: 10px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: .05em; margin-bottom: 4px;
+    }
+    .input-group input {
+      background: transparent; border: none; color: #fff; font-size: 24px; font-weight: 800;
+      text-align: center; width: 100%; outline: none; font-family: inherit;
+    }
+    /* Hide arrows on number input */
+    .input-group input::-webkit-outer-spin-button,
+    .input-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .input-group input[type=number] { -moz-appearance: textfield; }
+
+    .buttons-container { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
     .scan-btn {
-      flex: 1; border: none; border-radius: 20px; cursor: pointer;
+      flex: 1; border: none; border-radius: 16px; cursor: pointer;
       background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff;
-      font-family: inherit; font-weight: 800; font-size: 20px; letter-spacing: .04em;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      font-family: inherit; font-weight: 800; font-size: 18px; letter-spacing: .04em;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
       box-shadow: 0 10px 20px -10px rgba(13,148,136,.4);
       transition: transform .08s, opacity .2s;
-      padding: 10px;
     }
     .scan-btn:active { transform: scale(.97); }
     .scan-btn[disabled] { opacity: .5; pointer-events: none; }
+    .scan-btn span { font-size: 15px; font-weight: 600; opacity: .85; letter-spacing: 0; }
     
-    .scan-btn svg { width: 32px; height: 32px; opacity: .9; }
-    .scan-btn span { font-size: 14px; font-weight: 600; opacity: .8; letter-spacing: 0; }
-    
-    /* Status text at the bottom */
-    .status{text-align:center;padding:18px 0 4px;color:#64748b;font-size:13px;font-variant-numeric:tabular-nums;min-height:20px}
+    .status{text-align:center;padding:12px 0 4px;color:#64748b;font-size:13px;font-variant-numeric:tabular-nums;min-height:20px}
     .status.ok{color:#34d399}.status.err{color:#f87171}
   </style>
 </head>
@@ -46,32 +59,27 @@
   <div class="wrap">
     <div class="head"><strong>LNH-0001</strong>Field Operator</div>
     
+    <!-- NEW: Manual Entry Inputs -->
+    <div class="inputs">
+      <div class="input-group">
+        <label>Samples</label>
+        <input type="number" id="samplesInput" value="10" min="1" max="999">
+      </div>
+      <div class="input-group">
+        <label>Detected</label>
+        <input type="number" id="detectedInput" value="1" min="0" max="999">
+      </div>
+    </div>
+
     <div class="buttons-container" id="buttonGroup">
-      <!-- Button 1 -->
       <button class="scan-btn" data-species="Culex quinquefasciatus">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
-        </svg>
-        SEND SCAN
-        <span>Culex quinquefasciatus</span>
+        SEND SCAN <span>Culex</span>
       </button>
-
-      <!-- Button 2 -->
       <button class="scan-btn" data-species="Aedes aegypti">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
-        </svg>
-        SEND SCAN
-        <span>Aedes aegypti</span>
+        SEND SCAN <span>Aedes aegypti</span>
       </button>
-
-      <!-- Button 3 -->
       <button class="scan-btn" data-species="Aedes albopictus">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
-        </svg>
-        SEND SCAN
-        <span>Aedes albopictus</span>
+        SEND SCAN <span>Aedes albopictus</span>
       </button>
     </div>
 
@@ -84,6 +92,8 @@
 
     const st = document.getElementById('status');
     const buttons = document.querySelectorAll('.scan-btn');
+    const samplesInput = document.getElementById('samplesInput');
+    const detectedInput = document.getElementById('detectedInput');
     let n = 0;
 
     buttons.forEach(btn => {
@@ -91,8 +101,10 @@
         if (navigator.vibrate) navigator.vibrate(50);
 
         const chosenSpecies = btn.dataset.species;
-        // Generate a random sample count between 5 and 15
-        const samples = Math.floor(Math.random() * 11) + 5; 
+        
+        // Read the values from the inputs (fallback to defaults if empty)
+        const customSamples = parseInt(samplesInput.value) || 10;
+        const customDetected = parseInt(detectedInput.value) || 0;
 
         // Disable all buttons while sending
         buttons.forEach(b => b.disabled = true);
@@ -108,7 +120,8 @@
             },
             body: JSON.stringify({ 
               species: chosenSpecies,
-              samples: samples
+              samples: customSamples,
+              detected: customDetected
             }),
           });
           
@@ -118,7 +131,7 @@
           n++;
           
           st.className = 'status ok';
-          st.textContent = `sent ${chosenSpecies} · #${n}`;
+          st.textContent = `sent · ${data.record.samples} samples · ${data.record.detected} det · #${n}`;
           
         } catch (err) {
           st.className = 'status err';
